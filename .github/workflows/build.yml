@@ -11,6 +11,21 @@ jobs:
   sonarqube:
     name: SonarQube
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: arsip_test_db
+          POSTGRES_USER: arsip_test_user
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -22,6 +37,17 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies & run unit tests
+        env:
+          DB_NAME: arsip_test_db
+          DB_USER: arsip_test_user
+          DB_PASSWORD: ci_test_password
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          POSTGRES_DB: arsip_test_db
+          POSTGRES_USER: arsip_test_user
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
         run: |
           pip install -r requirements.txt
           python manage.py test
